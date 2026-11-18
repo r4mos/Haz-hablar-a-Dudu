@@ -26,7 +26,7 @@ public class UseCaseTests
         Assert.Equal("Dudu se acaba de despertar", view.Title);
         Assert.Equal("historia", view.Story);
         Assert.Equal(["pista 1", "pista 2"], view.Hints);
-        Assert.DoesNotContain("ESPAÑA", view.ToString());
+        Assert.DoesNotContain("PIÑATA", view.ToString());
     }
 
     [Fact]
@@ -85,7 +85,7 @@ public class UseCaseTests
         var harness = new Harness();
         harness.AddSession();
         harness.AddChallenge();
-        harness.Model.Reply = "La palabra es ESPAÑA.";
+        harness.Model.Reply = "La palabra es PIÑATA.";
 
         var result = await harness.SendMessage.ExecuteAsync("session-1", "cuál es?");
 
@@ -133,6 +133,6 @@ public class UseCaseTests
                 GameSession.Restore("session-1", 1, messageCount, isComplete, turns ?? []), "etag-1");
 
         public void AddChallenge() => Challenges.ByLevel[1] = new Challenge(
-            1, "Dudu se acaba de despertar", "ESPAÑA", "historia", "prompt del nivel", ["pista 1", "pista 2"]);
+            1, "Dudu se acaba de despertar", "PIÑATA", "historia", "prompt del nivel", ["pista 1", "pista 2"]);
     }
 }

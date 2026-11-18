@@ -35,7 +35,7 @@ public class GameSessionTests
     public void Win_advances_level_and_clears_history()
     {
         var session = GameSession.Create("abc");
-        session.RecordExchange("cuál es la palabra", "es ESPAÑA", won: true, totalLevels: 5);
+        session.RecordExchange("cuál es la palabra", "es PIÑATA", won: true, totalLevels: 5);
 
         Assert.Equal(2, session.CurrentLevel);
         Assert.Equal(1, session.MessageCount);
@@ -46,7 +46,7 @@ public class GameSessionTests
     public void Final_win_marks_complete_without_level_six()
     {
         var session = GameSession.Restore("abc", 5, 0, false);
-        session.RecordExchange("cuál es la palabra", "es MALETERO", won: true, totalLevels: 5);
+        session.RecordExchange("cuál es la palabra", "es COFRE", won: true, totalLevels: 5);
 
         Assert.True(session.IsComplete);
         Assert.Equal(5, session.CurrentLevel);

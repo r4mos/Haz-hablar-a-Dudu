@@ -27,7 +27,7 @@ internal sealed class FakeChallengeStore : IChallengeStore
         => Task.FromResult(ByLevel.GetValueOrDefault(level));
 
     public Task<IReadOnlyList<string>> GetAllSecretsAsync(CancellationToken cancellationToken = default)
-        => Task.FromResult<IReadOnlyList<string>>(["ESPAÑA", "ALCÁZAR", "CASTELAR", "PARKING", "MALETERO"]);
+        => Task.FromResult<IReadOnlyList<string>>(["PIÑATA", "BICICLETA", "LINTERNA", "APARATO", "COFRE"]);
 }
 
 internal sealed class FakeModel : ILanguageModel

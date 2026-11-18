@@ -11,7 +11,7 @@ public class InfrastructureMappingTests
         ConversationTurn[] turns =
         [
             new("user", "¿Dónde está el regalo?"),
-            new("assistant", "En el maletero.")
+            new("assistant", "Dentro del coche.")
         ];
 
         var json = TableMappers.SerializeRecentTurns(turns);
