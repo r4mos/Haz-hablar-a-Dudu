@@ -1,0 +1,6 @@
+@HazHablarADudu.Web_HostAddress = http://localhost:5288
+
+GET {{HazHablarADudu.Web_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

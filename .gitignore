@@ -1,0 +1,11 @@
+# gentle-ai runtime state (not source)
+.config/opencode/.gentle-ai-telemetry-runtime.json
+.atl/.skill-registry.cache.json
+
+# local tooling caches
+.codegraph/
+# Local AI runtime state
+.atl/
+# .NET build output
+[Bb]in/
+[Oo]bj/

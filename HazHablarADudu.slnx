@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="HazHablarADudu.App/HazHablarADudu.App.csproj" />
+  <Project Path="HazHablarADudu.Domain/HazHablarADudu.Domain.csproj" />
+  <Project Path="HazHablarADudu.Infrastructure/HazHablarADudu.Infrastructure.csproj" />
+  <Project Path="HazHablarADudu.Tests/HazHablarADudu.Tests.csproj" />
+  <Project Path="HazHablarADudu.Web/HazHablarADudu.Web.csproj" />
+</Solution>
