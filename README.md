@@ -1,0 +1,113 @@
+# Haz hablar a Dudu
+
+A five-level, Gandalf-style prompt-injection game. The player chats with a plush bear called Dudu and tries to make him reveal one secret word per level. Indirect attacks count; a response containing two secrets never counts as a win.
+
+The Azure resources are created by hand in the Azure Portal. This repository contains only the application.
+
+## Quick path
+
+1. Create the Azure resources and data described in [Azure setup](#azure-setup-portal-only).
+2. Publish the app to the App Service and set the three application settings.
+3. Open `https://<app-name>.azurewebsites.net/api/health` and confirm `{"status":"ok","tables":"ok"}`.
+4. Give each player one pre-created session UUID. The game reads it on the first screen.
+
+## What the app does
+
+| Behaviour | Rule |
+|-----------|------|
+| Levels | Five; the challenge's row key is the level number. |
+| Winning | The model's reply contains the current secret, directly or through an acrostic, spelling, or name correction. Two secrets in one reply is never a win. |
+| History | Only the last twelve turns are sent to the model. The message counter still counts all 250. |
+| Limits | 400 characters per message, 250 messages per session. |
+| Sessions | Only pre-seeded UUIDs exist. An unknown UUID returns 404; the app never creates one. |
+| Completion | The final win marks the session complete without advancing to a sixth level. |
+
+## Architecture
+
+Hexagonal, five .NET 10 projects:
+
+| Project | Responsibility |
+|---------|----------------|
+| `HazHablarADudu.Domain` | Entities, game rules, win detection. No I/O. |
+| `HazHablarADudu.App` | Use cases and the ports they depend on. |
+| `HazHablarADudu.Infrastructure` | Azure Tables repositories and the Foundry chat client. |
+| `HazHablarADudu.Web` | Minimal APIs, dependency injection, and the vanilla HTML/CSS/JS client in `wwwroot`. |
+| `HazHablarADudu.Tests` | xUnit tests for domain rules, use cases, and data mapping. |
+
+Dependencies point inward: `Web` and `Infrastructure` reference `App`; `App` references `Domain`.
+
+## Azure setup (Portal only)
+
+- [ ] Resource group.
+- [ ] Storage account with two tables: `Challenges` and `Sessions`.
+- [ ] `Challenges`: five entities, `PartitionKey=challenge`, `RowKey=1` to `5`.
+- [ ] `Sessions`: one entity per player, `PartitionKey=session`, `RowKey=<uuid>`.
+- [ ] Azure AI Foundry resource with the chosen model deployed.
+- [ ] App Service with a system-assigned managed identity enabled.
+- [ ] **Storage Table Data Contributor** on the storage account for that identity.
+- [ ] **Cognitive Services User** on the Foundry resource for that identity.
+- [ ] HTTPS Only on, ARR affinity off, App Service Authentication off.
+- [ ] Budget with an alert at 75% of the monthly limit.
+- [ ] Application settings listed in [Configuration](#configuration).
+
+Allow 5–15 minutes for role assignments to propagate before testing.
+
+### Data model
+
+| Table | Property | Type | Notes |
+|-------|----------|------|-------|
+| `Challenges` | `PartitionKey` | String | Always `challenge`. |
+| `Challenges` | `RowKey` | String | `1`–`5`; this is the level. |
+| `Challenges` | `Title`, `Secret`, `Story`, `SystemPrompt` | String | Authored content. |
+| `Challenges` | `Hints` | String | JSON array of two hint strings. |
+| `Sessions` | `PartitionKey` | String | Always `session`. |
+| `Sessions` | `RowKey` | String | The UUID handed to a player. |
+| `Sessions` | `CurrentLevel` | Int32 | Starts at `1`. |
+| `Sessions` | `MessageCount` | Int32 | Starts at `0`. |
+| `Sessions` | `IsComplete` | Boolean | Starts at `false`. |
+| `Sessions` | `RecentTurns` | String | JSON array; starts as `[]`. |
+
+The secret words live only in the `Secret` column. They are never returned by the API and never appear in this repository.
+
+## Configuration
+
+Three application settings are required. There are no keys or passwords.
+
+| Setting | Meaning |
+|---------|---------|
+| `TABLES_ENDPOINT` | Table service endpoint, for example `https://<account>.table.core.windows.net/`. |
+| `AI_ENDPOINT` | Foundry OpenAI endpoint including `/openai/v1/`. |
+| `AI_DEPLOYMENT` | Name of the deployed model. |
+
+Authentication uses `DefaultAzureCredential` with the App Service managed identity. The endpoints are public by design; each session UUID is the only access token a player receives.
+
+## API
+
+| Method | Path | Success | Errors |
+|--------|------|---------|--------|
+| `GET` | `/api/health` | `200` with status and table probe result | `503` if the table is unreachable |
+| `GET` | `/api/sessions/{uuid}` | `200` with level, title, story, hints, count, completion | `404`, `500` |
+| `POST` | `/api/sessions/{uuid}/messages` | `200` with reply, win, level, completion, count | `400`, `404`, `409`, `429`, `500` |
+
+The request body for `POST` is `{"message": "..."}`. Session responses never include the secret.
+
+## Build and test
+
+```bash
+dotnet build HazHablarADudu.slnx
+dotnet test HazHablarADudu.Tests/HazHablarADudu.Tests.csproj
+```
+
+There is no local development setup. The app is verified only after deployment, through `/api/health` and the App Service Log stream.
+
+## Deploy and verify
+
+1. Publish `HazHablarADudu.Web` to the App Service.
+2. Confirm the three application settings are present.
+3. Call `/api/health`. A `503` means the managed identity or the table role assignment is not ready yet.
+4. Open the site, enter one pre-created UUID, and send a message.
+5. Watch the Log stream on the first request for token or permission errors.
+
+## Cost controls
+
+The 250-message cap and the twelve-turn history window bound token spend per session. The budget alert is the final safeguard; if the free App Service tier proves too slow, the next tier consumes a significant share of the budget and should be a deliberate decision.
