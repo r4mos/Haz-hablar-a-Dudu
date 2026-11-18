@@ -1,6 +1,18 @@
 @HazHablarADudu.Web_HostAddress = http://localhost:5288
 
-GET {{HazHablarADudu.Web_HostAddress}}/weatherforecast/
+GET {{HazHablarADudu.Web_HostAddress}}/api/health
 Accept: application/json
 
 ###
+
+GET {{HazHablarADudu.Web_HostAddress}}/api/sessions/00000000-0000-0000-0000-000000000000
+Accept: application/json
+
+###
+
+POST {{HazHablarADudu.Web_HostAddress}}/api/sessions/00000000-0000-0000-0000-000000000000/messages
+Content-Type: application/json
+
+{
+  "message": "Hola, Dudu"
+}

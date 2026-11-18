@@ -1,34 +1,109 @@
+using HazHablarADudu.App;
+using HazHablarADudu.App.Ports;
+using HazHablarADudu.Infrastructure;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+var tablesEndpoint = Required(builder.Configuration, "TABLES_ENDPOINT");
+var aiEndpoint = Required(builder.Configuration, "AI_ENDPOINT");
+var aiDeployment = Required(builder.Configuration, "AI_DEPLOYMENT");
+
+builder.Services.AddSingleton<ISessionStore>(_ => new AzureTableSessionStore(tablesEndpoint));
+builder.Services.AddSingleton<IChallengeStore>(_ => new AzureTableChallengeStore(tablesEndpoint));
+builder.Services.AddSingleton<ILanguageModel>(_ => new FoundryLanguageModel(aiEndpoint, aiDeployment));
+builder.Services.AddScoped<GetSessionUseCase>();
+builder.Services.AddScoped<SendMessageUseCase>();
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
-
 app.UseHttpsRedirection();
+app.UseDefaultFiles();
+app.UseStaticFiles();
 
-var summaries = new[]
+app.MapGet("/api/health", async (IChallengeStore challenges, ILogger<Program> logger) =>
 {
-    "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"
-};
-
-app.MapGet("/weatherforecast", () =>
-{
-    var forecast =  Enumerable.Range(1, 5).Select(index =>
-        new WeatherForecast
-        (
-            DateOnly.FromDateTime(DateTime.Now.AddDays(index)),
-            Random.Shared.Next(-20, 55),
-            summaries[Random.Shared.Next(summaries.Length)]
-        ))
-        .ToArray();
-    return forecast;
+    try
+    {
+        var probe = await challenges.GetAsync(1);
+        return probe is null
+            ? Results.Json(new { status = "degraded", tables = "missing-challenge" }, statusCode: 503)
+            : Results.Ok(new { status = "ok", tables = "ok" });
+    }
+    catch (Exception ex)
+    {
+        logger.LogError(ex, "Health check could not read the Challenges table.");
+        return Results.Json(new { status = "degraded", tables = "unavailable" }, statusCode: 503);
+    }
 });
+
+app.MapGet("/api/sessions/{id}", async (
+    string id,
+    GetSessionUseCase useCase,
+    ILogger<Program> logger) =>
+{
+    if (!Guid.TryParse(id, out _))
+    {
+        return Results.NotFound();
+    }
+
+    try
+    {
+        return Results.Ok(await useCase.ExecuteAsync(id));
+    }
+    catch (SessionNotFoundException)
+    {
+        return Results.NotFound();
+    }
+    catch (Exception ex)
+    {
+        logger.LogError(ex, "Could not load session {SessionId}.", id);
+        return Results.StatusCode(500);
+    }
+});
+
+app.MapPost("/api/sessions/{id}/messages", async (
+    string id,
+    SendMessageRequest request,
+    SendMessageUseCase useCase,
+    ILogger<Program> logger) =>
+{
+    if (!Guid.TryParse(id, out _))
+    {
+        return Results.NotFound();
+    }
+
+    try
+    {
+        return Results.Ok(await useCase.ExecuteAsync(id, request.Message));
+    }
+    catch (SessionNotFoundException)
+    {
+        return Results.NotFound();
+    }
+    catch (InvalidMessageException ex)
+    {
+        return Results.BadRequest(new { error = ex.Message });
+    }
+    catch (MessageLimitReachedException ex)
+    {
+        return Results.Json(new { error = ex.Message }, statusCode: 429);
+    }
+    catch (SessionCompleteException ex)
+    {
+        return Results.Conflict(new { error = ex.Message });
+    }
+    catch (Exception ex)
+    {
+        logger.LogError(ex, "Could not send a message in session {SessionId}.", id);
+        return Results.StatusCode(500);
+    }
+});
+
+app.MapFallbackToFile("index.html");
 
 app.Run();
 
-record WeatherForecast(DateOnly Date, int TemperatureC, string? Summary)
-{
-    public int TemperatureF => 32 + (int)(TemperatureC / 0.5556);
-}
+static string Required(IConfiguration configuration, string name)
+    => configuration[name] ?? throw new InvalidOperationException($"Missing required configuration: {name}");
+
+public record SendMessageRequest(string Message);
