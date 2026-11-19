@@ -7,12 +7,16 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>Haz hablar a Dudu</title>
+  <link rel="preload" as="image" href="img/cargando.gif">
+  <link rel="preload" as="image" href="img/acierto.gif">
+  <link rel="preload" as="image" href="img/error.gif">
+  <link rel="preload" as="image" href="img/victoria.gif">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <main id="app">
     <section id="gate" class="screen gate">
-      <div class="bear" aria-hidden="true">🧸</div>
+      <img class="hero-gif" src="img/página_principal.gif" alt="Dudu y Bubu">
       <h1>Haz hablar a Dudu</h1>
       <p class="lede">Bubu ha escondido un regalo. Dudu sabe dónde está… pero no se lo dirá así como así.</p>
 
@@ -32,10 +36,10 @@
         </div>
       </header>
 
-      <details id="hintsBox" class="hints">
-        <summary>Ver pistas</summary>
+      <div id="hintsBox" class="hints hidden">
+        <button id="hintBtn" class="hint-btn" type="button">Mostrar pista</button>
         <ul id="hintsList"></ul>
-      </details>
+      </div>
 
       <p id="story" class="story"></p>
 
@@ -47,9 +51,31 @@
         <button id="sendBtn" class="send" type="submit" aria-label="Enviar mensaje">➤</button>
       </form>
       <p id="counter" class="counter"></p>
+
+      <form id="checkForm" class="check">
+        <label for="checkInput">¿Ya sabes la palabra? Compruébala aquí</label>
+        <div class="check-row">
+          <input id="checkInput" type="text" maxlength="400" autocomplete="off"
+                 autocapitalize="none" autocorrect="off" spellcheck="false"
+                 placeholder="Escribe la palabra secreta…" aria-label="Palabra secreta">
+          <button id="checkBtn" class="send" type="submit" aria-label="Comprobar palabra">✓</button>
+        </div>
+      </form>
       <p id="gameError" class="error" role="alert"></p>
     </section>
+
+    <section id="victory" class="screen victory hidden">
+      <img class="hero-gif" src="img/victoria.gif" alt="¡Victoria!">
+      <h1>¡Lo lograste!</h1>
+      <p class="lede">Dudu soltó las cinco palabras secretas. Únelas para descubrir dónde está el regalo de Bubu.</p>
+      <button id="victoryBackBtn" class="primary" type="button">Volver al inicio</button>
+    </section>
   </main>
+
+  <div id="overlay" class="overlay hidden" role="status" aria-live="polite">
+    <img id="overlayImg" src="img/cargando.gif" alt="">
+    <p id="overlayText"></p>
+  </div>
 
   <script src="app.js"></script>
 </body>

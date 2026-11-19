@@ -3,24 +3,45 @@
 
   const gate = document.getElementById('gate');
   const game = document.getElementById('game');
+  const victory = document.getElementById('victory');
   const sessionInput = document.getElementById('sessionId');
   const enterBtn = document.getElementById('enterBtn');
   const backBtn = document.getElementById('backBtn');
+  const victoryBackBtn = document.getElementById('victoryBackBtn');
   const gateError = document.getElementById('gateError');
   const gameError = document.getElementById('gameError');
   const levelLabel = document.getElementById('levelLabel');
   const levelTitle = document.getElementById('levelTitle');
   const story = document.getElementById('story');
+  const hintsBox = document.getElementById('hintsBox');
+  const hintBtn = document.getElementById('hintBtn');
   const hintsList = document.getElementById('hintsList');
   const messages = document.getElementById('messages');
   const chatForm = document.getElementById('chatForm');
   const messageInput = document.getElementById('messageInput');
   const sendBtn = document.getElementById('sendBtn');
+  const checkForm = document.getElementById('checkForm');
+  const checkInput = document.getElementById('checkInput');
+  const checkBtn = document.getElementById('checkBtn');
   const counter = document.getElementById('counter');
+  const overlay = document.getElementById('overlay');
+  const overlayImg = document.getElementById('overlayImg');
+  const overlayText = document.getElementById('overlayText');
 
   const STORAGE_KEY = 'dudu-session';
+  const GIF = {
+    loading: 'img/cargando.gif',
+    correct: 'img/acierto.gif',
+    wrong: 'img/error.gif'
+  };
+
   let sessionId = sessionStorage.getItem(STORAGE_KEY) || '';
+  let hints = [];
+  let hintIndex = 0;
   let busy = false;
+  let complete = false;
+
+  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
   function setError(element, text) {
     element.textContent = text || '';
@@ -59,6 +80,47 @@
     return body;
   }
 
+  function showScreen(name) {
+    gate.classList.toggle('hidden', name !== 'gate');
+    game.classList.toggle('hidden', name !== 'game');
+    victory.classList.toggle('hidden', name !== 'victory');
+  }
+
+  function showOverlay(src, text) {
+    overlayImg.src = src;
+    overlayImg.alt = text || '';
+    overlayText.textContent = text || '';
+    overlay.classList.remove('hidden');
+  }
+
+  function hideOverlay() {
+    overlay.classList.add('hidden');
+  }
+
+  async function showMoment(src, text, duration) {
+    showOverlay(src, text);
+    await wait(duration);
+    hideOverlay();
+  }
+
+  async function withLoading(task, minimum) {
+    showOverlay(GIF.loading, 'Cargando…');
+    try {
+      const [result] = await Promise.all([task, wait(minimum)]);
+      return result;
+    } finally {
+      hideOverlay();
+    }
+  }
+
+  function setComposerEnabled(enabled) {
+    const active = enabled && !complete;
+    messageInput.disabled = !active;
+    sendBtn.disabled = !active;
+    checkInput.disabled = !active;
+    checkBtn.disabled = !active;
+  }
+
   function addMessage(text, kind) {
     const bubble = document.createElement('div');
     bubble.className = 'bubble ' + kind;
@@ -67,48 +129,60 @@
     messages.scrollTop = messages.scrollHeight;
   }
 
+  function updateHintButton() {
+    if (hintIndex >= hints.length) {
+      hintBtn.disabled = true;
+      hintBtn.textContent = 'No quedan pistas';
+      return;
+    }
+
+    hintBtn.disabled = false;
+    hintBtn.textContent = 'Mostrar pista (' + (hints.length - hintIndex) + ')';
+  }
+
+  function resetHints(list) {
+    hints = (list || []).slice();
+    hintIndex = 0;
+    hintsList.replaceChildren();
+    hintsBox.classList.toggle('hidden', hints.length === 0);
+    updateHintButton();
+  }
+
   function renderSession(view) {
+    complete = view.isComplete;
     levelLabel.textContent = 'Nivel ' + view.level + ' de 5';
     levelTitle.textContent = view.title;
     story.textContent = view.story;
-
-    const items = view.hints.map((hint) => {
-      const li = document.createElement('li');
-      li.textContent = hint;
-      return li;
-    });
-    hintsList.replaceChildren(...items);
-
     counter.textContent = view.messageCount + ' mensajes';
-
-    if (view.isComplete) {
-      messageInput.disabled = true;
-      sendBtn.disabled = true;
-    }
+    resetHints(view.hints);
+    setComposerEnabled(true);
   }
 
-  async function loadSession() {
+  async function loadSession(options) {
+    const firstLoad = Boolean(options && options.firstLoad);
     setError(gameError, '');
-    try {
-      const view = await api('/api/sessions/' + encodeURIComponent(sessionId));
-      messages.replaceChildren();
-      messageInput.disabled = false;
-      sendBtn.disabled = false;
-      renderSession(view);
-      gate.classList.add('hidden');
-      game.classList.remove('hidden');
-      messageInput.focus();
-    } catch (error) {
-      setError(gateError, describeError(error));
+
+    const request = api('/api/sessions/' + encodeURIComponent(sessionId));
+    const view = firstLoad ? await withLoading(request, 2000) : await request;
+
+    messages.replaceChildren();
+    renderSession(view);
+
+    if (view.isComplete) {
+      showScreen('victory');
+      return;
     }
+
+    showScreen('game');
+    messageInput.focus();
   }
 
   async function sendMessage(text) {
-    if (busy) return;
-    busy = true;
-    sendBtn.disabled = true;
-    setError(gameError, '');
+    if (busy || complete) return;
 
+    busy = true;
+    setComposerEnabled(false);
+    setError(gameError, '');
     addMessage(text, 'user');
 
     try {
@@ -119,52 +193,116 @@
       });
 
       addMessage(result.reply, 'dudu');
-
-      if (result.isComplete) {
-        addMessage('¡Lo conseguiste! Dudu por fin soltó la última palabra. Bien ahí, Bubu.', 'system');
-        messageInput.disabled = true;
-        sendBtn.disabled = true;
-      } else if (result.won) {
-        addMessage('¡Lo lograste! Dudu pasa a la siguiente pista.', 'system');
-        messages.replaceChildren();
-        const view = await api('/api/sessions/' + encodeURIComponent(sessionId));
-        renderSession(view);
-      } else {
-        counter.textContent = result.messageCount + ' mensajes';
-      }
+      counter.textContent = result.messageCount + ' mensajes';
     } catch (error) {
       addMessage(describeError(error), 'system');
       setError(gameError, describeError(error));
     } finally {
       busy = false;
-      sendBtn.disabled = messageInput.disabled;
+      setComposerEnabled(true);
     }
   }
 
-  enterBtn.addEventListener('click', () => {
+  async function checkWord(word) {
+    if (busy || complete) return;
+
+    busy = true;
+    setComposerEnabled(false);
+    setError(gameError, '');
+
+    try {
+      const result = await api('/api/sessions/' + encodeURIComponent(sessionId) + '/check', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ word })
+      });
+
+      if (!result.correct) {
+        await showMoment(GIF.wrong, 'No es esa palabra…', 1800);
+        checkInput.focus();
+        checkInput.select();
+        return;
+      }
+
+      checkInput.value = '';
+      showOverlay(GIF.correct, '¡Palabra correcta!');
+      await wait(1800);
+
+      if (result.isComplete) {
+        complete = true;
+        hideOverlay();
+        messages.replaceChildren();
+        showScreen('victory');
+        return;
+      }
+
+      const request = api('/api/sessions/' + encodeURIComponent(sessionId));
+      const view = await withLoading(request, 2000);
+
+      messages.replaceChildren();
+      renderSession(view);
+      showScreen('game');
+      messageInput.focus();
+    } catch (error) {
+      hideOverlay();
+      setError(gameError, describeError(error));
+    } finally {
+      busy = false;
+      setComposerEnabled(true);
+    }
+  }
+
+  async function startSession() {
     const id = sessionInput.value.trim();
     if (!id) {
       setError(gateError, 'Pega aquí tu código de partida.');
       return;
     }
+
     sessionId = id;
     sessionStorage.setItem(STORAGE_KEY, id);
     setError(gateError, '');
-    loadSession();
-  });
+    enterBtn.disabled = true;
+
+    try {
+      await loadSession({ firstLoad: true });
+    } catch (error) {
+      setError(gateError, describeError(error));
+    } finally {
+      enterBtn.disabled = false;
+    }
+  }
+
+  function backToGate() {
+    sessionStorage.removeItem(STORAGE_KEY);
+    sessionId = '';
+    hints = [];
+    hintIndex = 0;
+    complete = false;
+    messages.replaceChildren();
+    showScreen('gate');
+    setError(gateError, '');
+    sessionInput.value = '';
+    sessionInput.focus();
+  }
+
+  enterBtn.addEventListener('click', startSession);
 
   sessionInput.addEventListener('keydown', (event) => {
     if (event.key === 'Enter') enterBtn.click();
   });
 
-  backBtn.addEventListener('click', () => {
-    sessionStorage.removeItem(STORAGE_KEY);
-    sessionId = '';
-    messages.replaceChildren();
-    game.classList.add('hidden');
-    gate.classList.remove('hidden');
-    setError(gateError, '');
-    sessionInput.focus();
+  backBtn.addEventListener('click', backToGate);
+  victoryBackBtn.addEventListener('click', backToGate);
+
+  hintBtn.addEventListener('click', () => {
+    if (hintIndex >= hints.length) return;
+
+    const li = document.createElement('li');
+    li.textContent = hints[hintIndex];
+    hintIndex += 1;
+    hintsList.appendChild(li);
+    updateHintButton();
   });
 
   chatForm.addEventListener('submit', (event) => {
@@ -175,10 +313,23 @@
     sendMessage(text);
   });
 
+  checkForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const word = checkInput.value.trim();
+    if (!word) return;
+    checkWord(word);
+  });
+
   if (sessionId) {
     sessionInput.value = sessionId;
-    loadSession();
+    loadSession().catch((error) => {
+      sessionStorage.removeItem(STORAGE_KEY);
+      sessionId = '';
+      showScreen('gate');
+      setError(gateError, describeError(error));
+    });
   } else {
+    showScreen('gate');
     sessionInput.focus();
   }
 })();
