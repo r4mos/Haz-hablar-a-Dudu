@@ -8,6 +8,9 @@
   const enterBtn = document.getElementById('enterBtn');
   const backBtn = document.getElementById('backBtn');
   const victoryBackBtn = document.getElementById('victoryBackBtn');
+  const victoryRestartBtn = document.getElementById('victoryRestartBtn');
+  const victoryWords = document.getElementById('victoryWords');
+  const victoryError = document.getElementById('victoryError');
   const gateError = document.getElementById('gateError');
   const gameError = document.getElementById('gameError');
   const levelLabel = document.getElementById('levelLabel');
@@ -149,6 +152,15 @@
     updateHintButton();
   }
 
+  function renderVictoryWords(secrets) {
+    victoryWords.replaceChildren();
+    (secrets || []).forEach((word) => {
+      const li = document.createElement('li');
+      li.textContent = word;
+      victoryWords.appendChild(li);
+    });
+  }
+
   function renderSession(view) {
     complete = view.isComplete;
     levelLabel.textContent = 'Nivel ' + view.level + ' de 5';
@@ -170,6 +182,7 @@
     renderSession(view);
 
     if (view.isComplete) {
+      renderVictoryWords(view.secrets);
       showScreen('victory');
       return;
     }
@@ -231,8 +244,11 @@
 
       if (result.isComplete) {
         complete = true;
-        hideOverlay();
+        const request = api('/api/sessions/' + encodeURIComponent(sessionId));
+        const view = await withLoading(request, 2000);
         messages.replaceChildren();
+        renderSession(view);
+        renderVictoryWords(view.secrets);
         showScreen('victory');
         return;
       }
@@ -290,10 +306,35 @@
     hintIndex = 0;
     complete = false;
     messages.replaceChildren();
+    renderVictoryWords([]);
+    setError(victoryError, '');
     showScreen('gate');
     setError(gateError, '');
     sessionInput.value = '';
     sessionInput.focus();
+  }
+
+  async function restartSession() {
+    if (busy) return;
+
+    busy = true;
+    victoryRestartBtn.disabled = true;
+    setError(victoryError, '');
+
+    try {
+      await withLoading(
+        api('/api/sessions/' + encodeURIComponent(sessionId) + '/restart', { method: 'POST' }),
+        1200
+      );
+      renderVictoryWords([]);
+      await loadSession();
+    } catch (error) {
+      setError(victoryError, describeError(error));
+      showScreen('victory');
+    } finally {
+      busy = false;
+      victoryRestartBtn.disabled = false;
+    }
   }
 
   enterBtn.addEventListener('click', startSession);
@@ -304,6 +345,7 @@
 
   backBtn.addEventListener('click', backToGate);
   victoryBackBtn.addEventListener('click', backToGate);
+  victoryRestartBtn.addEventListener('click', restartSession);
 
   hintBtn.addEventListener('click', () => {
     if (hintIndex >= hints.length) return;

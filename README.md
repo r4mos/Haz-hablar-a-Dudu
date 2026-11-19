@@ -27,7 +27,8 @@ Using "Back" or "Volver al inicio" clears the session parameter from the current
 | Sessions | Only pre-seeded UUIDs exist. An unknown UUID returns 404; the app never creates one. |
 | Session links | Opening `/?session=<uuid>` pre-fills the code and shows the start screen. The game begins only when the player presses "Empezar". The same link resumes it later. Without a parameter, the field and `sessionStorage` behave as before. |
 | Character | Dudu always addresses the player in feminine form as his girlfriend, never as a friend. |
-| Completion | A correct final guess marks the session complete without advancing to a sixth level. |
+| Completion | A correct final guess marks the session complete without advancing to a sixth level. The final screen then shows the five secret words in level order. |
+| Restart | "Empezar de nuevo con este código" resets the same pre-seeded UUID to level 1, zero messages, no history and not complete. "Volver al inicio" only returns to the entry screen. |
 
 ## Architecture
 
@@ -74,7 +75,7 @@ Allow 5–15 minutes for role assignments to propagate before testing.
 | `Sessions` | `IsComplete` | Boolean | Starts at `false`. |
 | `Sessions` | `RecentTurns` | String | JSON array; starts as `[]`. |
 
-The secret words live only in the `Secret` column. They are never returned by the API and never appear in this repository.
+The secret words live only in the `Secret` column and never appear in this repository. The API does not return them while a session is in progress; only a completed session response includes all five words, for the final screen.
 
 ## Configuration
 
@@ -93,11 +94,12 @@ Authentication uses `DefaultAzureCredential` with the App Service managed identi
 | Method | Path | Success | Errors |
 |--------|------|---------|--------|
 | `GET` | `/api/health` | `200` with status and table probe result | `503` if the table is unreachable |
-| `GET` | `/api/sessions/{uuid}` | `200` with level, title, story, hints, count, completion | `404`, `500` |
+| `GET` | `/api/sessions/{uuid}` | `200` with level, title, story, hints, count, completion, and secrets when complete | `404`, `500` |
 | `POST` | `/api/sessions/{uuid}/messages` | `200` with reply, level, completion, count | `400`, `404`, `409`, `429`, `500` |
 | `POST` | `/api/sessions/{uuid}/check` | `200` with correct, level, completion | `400`, `404`, `409`, `500` |
+| `POST` | `/api/sessions/{uuid}/restart` | `200` after resetting the session row | `404`, `500` |
 
-The request body for `/messages` is `{"message": "..."}` and for `/check` is `{"word": "..."}`. Session responses never include the secret.
+The request body for `/messages` is `{"message": "..."}` and for `/check` is `{"word": "..."}`. Session responses include the five secrets only when the session is complete. Restart overwrites the existing row with the same UUID; it never creates a new one.
 
 ## Build and test
 

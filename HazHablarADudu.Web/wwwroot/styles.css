@@ -100,6 +100,15 @@ button {
   font-weight: 700;
 }
 
+.secondary {
+  width: 100%;
+  margin-top: 12px;
+  background: transparent;
+  color: var(--gold);
+  font-weight: 700;
+  border-color: var(--gold);
+}
+
 .ghost {
   min-width: 44px;
   min-height: 44px;
@@ -295,6 +304,31 @@ h2 {
 }
 
 .victory .hero-gif { width: min(100%, 340px); }
+
+.victory-words-label {
+  margin: 18px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.victory-words {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  list-style: none;
+  padding: 0;
+  margin: 10px 0 4px;
+}
+
+.victory-words li {
+  padding: 8px 14px;
+  border: 1px solid var(--gold);
+  border-radius: 999px;
+  color: var(--gold);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
 
 @media (min-width: 640px) {
   .screen { padding: 32px 28px; }

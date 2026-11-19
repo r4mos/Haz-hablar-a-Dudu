@@ -14,6 +14,7 @@ builder.Services.AddSingleton<ILanguageModel>(_ => new FoundryLanguageModel(aiEn
 builder.Services.AddScoped<GetSessionUseCase>();
 builder.Services.AddScoped<SendMessageUseCase>();
 builder.Services.AddScoped<CheckWordUseCase>();
+builder.Services.AddScoped<RestartSessionUseCase>();
 
 var app = builder.Build();
 
@@ -130,6 +131,32 @@ app.MapPost("/api/sessions/{id}/check", async (
     catch (Exception ex)
     {
         logger.LogError(ex, "Could not check a word in session {SessionId}.", id);
+        return Results.StatusCode(500);
+    }
+});
+
+app.MapPost("/api/sessions/{id}/restart", async (
+    string id,
+    RestartSessionUseCase useCase,
+    ILogger<Program> logger) =>
+{
+    if (!Guid.TryParse(id, out _))
+    {
+        return Results.NotFound();
+    }
+
+    try
+    {
+        await useCase.ExecuteAsync(id);
+        return Results.Ok();
+    }
+    catch (SessionNotFoundException)
+    {
+        return Results.NotFound();
+    }
+    catch (Exception ex)
+    {
+        logger.LogError(ex, "Could not restart session {SessionId}.", id);
         return Results.StatusCode(500);
     }
 });

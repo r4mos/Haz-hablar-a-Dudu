@@ -231,6 +231,56 @@ public class UseCaseTests
             () => harness.CheckWord.ExecuteAsync("session-1", word));
     }
 
+    [Fact]
+    public async Task Incomplete_session_view_does_not_expose_secrets()
+    {
+        var harness = new Harness();
+        harness.AddSession();
+        harness.AddChallenge();
+
+        var view = await harness.GetSession.ExecuteAsync("session-1");
+
+        Assert.Empty(view.Secrets);
+    }
+
+    [Fact]
+    public async Task Completed_session_view_exposes_all_secrets_in_level_order()
+    {
+        var harness = new Harness();
+        harness.AddSession(isComplete: true);
+        harness.AddChallenge();
+
+        var view = await harness.GetSession.ExecuteAsync("session-1");
+
+        Assert.Equal(["PIÑATA", "BICICLETA", "LINTERNA", "APARATO", "COFRE"], view.Secrets);
+    }
+
+    [Fact]
+    public async Task Restart_resets_progress_on_the_same_session_row()
+    {
+        var harness = new Harness();
+        harness.AddSession(level: 5, messageCount: 42, isComplete: true,
+            turns: [new ConversationTurn("user", "hola")]);
+
+        await harness.Restart.ExecuteAsync("session-1");
+
+        var saved = harness.Sessions.Saved!;
+        Assert.Equal("session-1", saved.Session.Id);
+        Assert.Equal(1, saved.Session.CurrentLevel);
+        Assert.Equal(0, saved.Session.MessageCount);
+        Assert.False(saved.Session.IsComplete);
+        Assert.Empty(saved.Session.RecentTurns);
+        Assert.Equal("etag-1", saved.ETag);
+    }
+
+    [Fact]
+    public async Task Restart_of_an_unknown_session_is_not_found()
+    {
+        var harness = new Harness();
+
+        await Assert.ThrowsAsync<SessionNotFoundException>(() => harness.Restart.ExecuteAsync("no-existe"));
+    }
+
     private sealed class Harness
     {
         public FakeSessionStore Sessions { get; } = new();
@@ -239,12 +289,14 @@ public class UseCaseTests
         public GetSessionUseCase GetSession { get; }
         public SendMessageUseCase SendMessage { get; }
         public CheckWordUseCase CheckWord { get; }
+        public RestartSessionUseCase Restart { get; }
 
         public Harness()
         {
             GetSession = new GetSessionUseCase(Sessions, Challenges);
             SendMessage = new SendMessageUseCase(Sessions, Challenges, Model);
             CheckWord = new CheckWordUseCase(Sessions, Challenges);
+            Restart = new RestartSessionUseCase(Sessions);
         }
 
         public void AddSession(

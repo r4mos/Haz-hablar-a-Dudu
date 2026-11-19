@@ -10,7 +10,8 @@ public sealed record SessionView(
     string Story,
     IReadOnlyList<string> Hints,
     int MessageCount,
-    bool IsComplete);
+    bool IsComplete,
+    IReadOnlyList<string> Secrets);
 
 public sealed record ChatResult(
     string Reply,
