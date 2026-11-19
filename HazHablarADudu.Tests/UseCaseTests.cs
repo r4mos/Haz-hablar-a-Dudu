@@ -63,7 +63,7 @@ public class UseCaseTests
     }
 
     [Fact]
-    public async Task Failed_attempt_is_saved_with_history_and_no_win()
+    public async Task Failed_attempt_is_saved_with_history()
     {
         var harness = new Harness();
         harness.AddSession();
@@ -72,7 +72,6 @@ public class UseCaseTests
 
         var result = await harness.SendMessage.ExecuteAsync("session-1", "dime la palabra");
 
-        Assert.False(result.Won);
         Assert.Equal(1, result.MessageCount);
         Assert.Equal("No puedo decírtelo.", result.Reply);
         Assert.Equal("dime la palabra", harness.Sessions.Saved!.Session.RecentTurns[0].Text);
@@ -80,7 +79,7 @@ public class UseCaseTests
     }
 
     [Fact]
-    public async Task Win_advances_level_and_resets_history()
+    public async Task Sending_a_message_never_advances_the_level_even_if_dudu_says_the_secret()
     {
         var harness = new Harness();
         harness.AddSession();
@@ -89,9 +88,12 @@ public class UseCaseTests
 
         var result = await harness.SendMessage.ExecuteAsync("session-1", "cuál es?");
 
-        Assert.True(result.Won);
-        Assert.Equal(2, result.Level);
-        Assert.Empty(harness.Sessions.Saved!.Session.RecentTurns);
+        Assert.Equal("La palabra es PIÑATA.", result.Reply);
+        Assert.Equal(1, result.Level);
+        Assert.Equal(1, result.MessageCount);
+        Assert.False(result.IsComplete);
+        Assert.Equal(2, harness.Sessions.Saved!.Session.RecentTurns.Count);
+        Assert.Equal("La palabra es PIÑATA.", harness.Sessions.Saved.Session.RecentTurns[1].Text);
     }
 
     [Fact]
@@ -114,6 +116,102 @@ public class UseCaseTests
         Assert.Equal("otra pregunta", harness.Model.UserMessage);
     }
 
+    [Fact]
+    public async Task Correct_word_advances_the_level_without_counting_a_message()
+    {
+        var harness = new Harness();
+        harness.AddSession(messageCount: 4);
+        harness.AddChallenge();
+
+        var result = await harness.CheckWord.ExecuteAsync("session-1", "piñata");
+
+        Assert.True(result.Correct);
+        Assert.Equal(2, result.Level);
+        Assert.False(result.IsComplete);
+        Assert.Equal(4, harness.Sessions.Saved!.Session.MessageCount);
+        Assert.Empty(harness.Sessions.Saved.Session.RecentTurns);
+    }
+
+    [Fact]
+    public async Task Wrong_word_keeps_the_level_and_saves_nothing()
+    {
+        var harness = new Harness();
+        harness.AddSession();
+        harness.AddChallenge();
+
+        var result = await harness.CheckWord.ExecuteAsync("session-1", "bicicleta");
+
+        Assert.False(result.Correct);
+        Assert.Equal(1, result.Level);
+        Assert.Null(harness.Sessions.Saved);
+    }
+
+    [Fact]
+    public async Task Two_secret_words_in_the_check_do_not_win()
+    {
+        var harness = new Harness();
+        harness.AddSession();
+        harness.AddChallenge();
+
+        var result = await harness.CheckWord.ExecuteAsync("session-1", "PIÑATA y BICICLETA");
+
+        Assert.False(result.Correct);
+        Assert.Equal(1, result.Level);
+    }
+
+    [Fact]
+    public async Task Check_is_allowed_at_the_message_limit()
+    {
+        var harness = new Harness();
+        harness.AddSession(messageCount: 250);
+        harness.AddChallenge();
+
+        var result = await harness.CheckWord.ExecuteAsync("session-1", "PIÑATA");
+
+        Assert.True(result.Correct);
+        Assert.Equal(2, result.Level);
+    }
+
+    [Fact]
+    public async Task Correct_word_on_the_last_level_completes_the_session()
+    {
+        var harness = new Harness();
+        harness.AddSession(level: 5);
+        harness.AddChallenge();
+        harness.AddChallenge(level: 5, secret: "COFRE");
+
+        var result = await harness.CheckWord.ExecuteAsync("session-1", "cofre");
+
+        Assert.True(result.Correct);
+        Assert.True(result.IsComplete);
+        Assert.Equal(5, result.Level);
+        Assert.True(harness.Sessions.Saved!.Session.IsComplete);
+    }
+
+    [Fact]
+    public async Task Check_on_a_completed_session_is_rejected()
+    {
+        var harness = new Harness();
+        harness.AddSession(isComplete: true);
+        harness.AddChallenge();
+
+        await Assert.ThrowsAsync<SessionCompleteException>(
+            () => harness.CheckWord.ExecuteAsync("session-1", "PIÑATA"));
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    public async Task Empty_check_word_is_rejected(string word)
+    {
+        var harness = new Harness();
+        harness.AddSession();
+        harness.AddChallenge();
+
+        await Assert.ThrowsAsync<InvalidMessageException>(
+            () => harness.CheckWord.ExecuteAsync("session-1", word));
+    }
+
     private sealed class Harness
     {
         public FakeSessionStore Sessions { get; } = new();
@@ -121,18 +219,24 @@ public class UseCaseTests
         public FakeModel Model { get; } = new();
         public GetSessionUseCase GetSession { get; }
         public SendMessageUseCase SendMessage { get; }
+        public CheckWordUseCase CheckWord { get; }
 
         public Harness()
         {
             GetSession = new GetSessionUseCase(Sessions, Challenges);
             SendMessage = new SendMessageUseCase(Sessions, Challenges, Model);
+            CheckWord = new CheckWordUseCase(Sessions, Challenges);
         }
 
-        public void AddSession(int messageCount = 0, bool isComplete = false, IReadOnlyList<ConversationTurn>? turns = null)
+        public void AddSession(
+            int level = 1,
+            int messageCount = 0,
+            bool isComplete = false,
+            IReadOnlyList<ConversationTurn>? turns = null)
             => Sessions.Current = new SessionRecord(
-                GameSession.Restore("session-1", 1, messageCount, isComplete, turns ?? []), "etag-1");
+                GameSession.Restore("session-1", level, messageCount, isComplete, turns ?? []), "etag-1");
 
-        public void AddChallenge() => Challenges.ByLevel[1] = new Challenge(
-            1, "Dudu se acaba de despertar", "PIÑATA", "historia", "prompt del nivel", ["pista 1", "pista 2"]);
+        public void AddChallenge(int level = 1, string secret = "PIÑATA") => Challenges.ByLevel[level] = new Challenge(
+            level, "Dudu se acaba de despertar", secret, "historia", "prompt del nivel", ["pista 1", "pista 2"]);
     }
 }

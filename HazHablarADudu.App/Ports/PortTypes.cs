@@ -14,10 +14,14 @@ public sealed record SessionView(
 
 public sealed record ChatResult(
     string Reply,
-    bool Won,
     int Level,
     bool IsComplete,
     int MessageCount);
+
+public sealed record CheckResult(
+    bool Correct,
+    int Level,
+    bool IsComplete);
 
 public interface ISessionStore
 {

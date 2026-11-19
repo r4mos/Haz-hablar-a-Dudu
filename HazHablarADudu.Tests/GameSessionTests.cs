@@ -22,7 +22,7 @@ public class GameSessionTests
 
         for (var i = 0; i < 10; i++)
         {
-            session.RecordExchange($"pregunta {i}", $"respuesta {i}", won: false, totalLevels: 5);
+            session.RecordExchange($"pregunta {i}", $"respuesta {i}");
         }
 
         Assert.Equal(10, session.MessageCount);
@@ -32,10 +32,12 @@ public class GameSessionTests
     }
 
     [Fact]
-    public void Win_advances_level_and_clears_history()
+    public void Completing_a_level_advances_without_counting_a_message_and_clears_history()
     {
         var session = GameSession.Create("abc");
-        session.RecordExchange("cuál es la palabra", "es PIÑATA", won: true, totalLevels: 5);
+        session.RecordExchange("cuál es la palabra", "no te la digo");
+
+        session.CompleteLevel(5);
 
         Assert.Equal(2, session.CurrentLevel);
         Assert.Equal(1, session.MessageCount);
@@ -43,12 +45,14 @@ public class GameSessionTests
     }
 
     [Fact]
-    public void Final_win_marks_complete_without_level_six()
+    public void Completing_the_final_level_marks_complete_without_level_six()
     {
-        var session = GameSession.Restore("abc", 5, 0, false);
-        session.RecordExchange("cuál es la palabra", "es COFRE", won: true, totalLevels: 5);
+        var session = GameSession.Restore("abc", 5, 3, false);
+
+        session.CompleteLevel(5);
 
         Assert.True(session.IsComplete);
         Assert.Equal(5, session.CurrentLevel);
+        Assert.Equal(3, session.MessageCount);
     }
 }

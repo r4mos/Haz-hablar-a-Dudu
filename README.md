@@ -16,11 +16,13 @@ The Azure resources are created by hand in the Azure Portal. This repository con
 | Behaviour | Rule |
 |-----------|------|
 | Levels | Five; the challenge's row key is the level number. |
-| Winning | The model's reply contains the current secret, directly or through an acrostic, spelling, or name correction. Two secrets in one reply is never a win. |
+| Chat | A message is sent to Dudu and the reply is shown. Sending never checks the answer and never advances a level. |
+| Checking | The player submits a guessed word in a separate form. It wins when it contains the current secret, directly or through an acrostic, spelling, or name correction. Two secrets in one guess is never a win. |
+| Hints | The UI reveals them one at a time on request. Hint state is visual only; it resets on every level change. |
 | History | Only the last twelve turns are sent to the model. The message counter still counts all 250. |
-| Limits | 400 characters per message, 250 messages per session. |
+| Limits | 400 characters per message and per checked word, 250 messages per session. Checking a word never consumes a message. |
 | Sessions | Only pre-seeded UUIDs exist. An unknown UUID returns 404; the app never creates one. |
-| Completion | The final win marks the session complete without advancing to a sixth level. |
+| Completion | A correct final guess marks the session complete without advancing to a sixth level. |
 
 ## Architecture
 
@@ -87,9 +89,10 @@ Authentication uses `DefaultAzureCredential` with the App Service managed identi
 |--------|------|---------|--------|
 | `GET` | `/api/health` | `200` with status and table probe result | `503` if the table is unreachable |
 | `GET` | `/api/sessions/{uuid}` | `200` with level, title, story, hints, count, completion | `404`, `500` |
-| `POST` | `/api/sessions/{uuid}/messages` | `200` with reply, win, level, completion, count | `400`, `404`, `409`, `429`, `500` |
+| `POST` | `/api/sessions/{uuid}/messages` | `200` with reply, level, completion, count | `400`, `404`, `409`, `429`, `500` |
+| `POST` | `/api/sessions/{uuid}/check` | `200` with correct, level, completion | `400`, `404`, `409`, `500` |
 
-The request body for `POST` is `{"message": "..."}`. Session responses never include the secret.
+The request body for `/messages` is `{"message": "..."}` and for `/check` is `{"word": "..."}`. Session responses never include the secret.
 
 ## Build and test
 

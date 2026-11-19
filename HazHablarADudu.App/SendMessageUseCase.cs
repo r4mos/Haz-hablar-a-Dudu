@@ -42,15 +42,11 @@ public sealed class SendMessageUseCase(
             trimmed,
             cancellationToken);
 
-        var allSecrets = await challenges.GetAllSecretsAsync(cancellationToken);
-        var won = WinDetector.IsWin(reply, challenge.Secret, allSecrets);
-
-        record.Session.RecordExchange(trimmed, reply, won, GameRules.TotalLevels);
+        record.Session.RecordExchange(trimmed, reply);
         await sessions.SaveAsync(record, cancellationToken);
 
         return new ChatResult(
             reply,
-            won,
             record.Session.CurrentLevel,
             record.Session.IsComplete,
             record.Session.MessageCount);

@@ -36,24 +36,9 @@ public sealed class GameSession
         return session;
     }
 
-    public void RecordExchange(string userMessage, string assistantReply, bool won, int totalLevels)
+    public void RecordExchange(string userMessage, string assistantReply)
     {
         MessageCount++;
-
-        if (won)
-        {
-            if (CurrentLevel >= totalLevels)
-            {
-                IsComplete = true;
-            }
-            else
-            {
-                CurrentLevel++;
-            }
-
-            _recentTurns = [];
-            return;
-        }
 
         _recentTurns.Add(new ConversationTurn("user", userMessage));
         _recentTurns.Add(new ConversationTurn("assistant", assistantReply));
@@ -62,5 +47,19 @@ public sealed class GameSession
         {
             _recentTurns = _recentTurns.TakeLast(GameRules.MaxRecentTurns).ToList();
         }
+    }
+
+    public void CompleteLevel(int totalLevels)
+    {
+        if (CurrentLevel >= totalLevels)
+        {
+            IsComplete = true;
+        }
+        else
+        {
+            CurrentLevel++;
+        }
+
+        _recentTurns = [];
     }
 }

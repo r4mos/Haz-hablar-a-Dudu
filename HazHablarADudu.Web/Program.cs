@@ -13,6 +13,7 @@ builder.Services.AddSingleton<IChallengeStore>(_ => new AzureTableChallengeStore
 builder.Services.AddSingleton<ILanguageModel>(_ => new FoundryLanguageModel(aiEndpoint, aiDeployment));
 builder.Services.AddScoped<GetSessionUseCase>();
 builder.Services.AddScoped<SendMessageUseCase>();
+builder.Services.AddScoped<CheckWordUseCase>();
 
 var app = builder.Build();
 
@@ -99,6 +100,40 @@ app.MapPost("/api/sessions/{id}/messages", async (
     }
 });
 
+app.MapPost("/api/sessions/{id}/check", async (
+    string id,
+    CheckWordRequest request,
+    CheckWordUseCase useCase,
+    ILogger<Program> logger) =>
+{
+    if (!Guid.TryParse(id, out _))
+    {
+        return Results.NotFound();
+    }
+
+    try
+    {
+        return Results.Ok(await useCase.ExecuteAsync(id, request.Word));
+    }
+    catch (SessionNotFoundException)
+    {
+        return Results.NotFound();
+    }
+    catch (InvalidMessageException ex)
+    {
+        return Results.BadRequest(new { error = ex.Message });
+    }
+    catch (SessionCompleteException ex)
+    {
+        return Results.Conflict(new { error = ex.Message });
+    }
+    catch (Exception ex)
+    {
+        logger.LogError(ex, "Could not check a word in session {SessionId}.", id);
+        return Results.StatusCode(500);
+    }
+});
+
 app.MapFallbackToFile("index.html");
 
 app.Run();
@@ -107,3 +142,5 @@ static string Required(IConfiguration configuration, string name)
     => configuration[name] ?? throw new InvalidOperationException($"Missing required configuration: {name}");
 
 public record SendMessageRequest(string Message);
+
+public record CheckWordRequest(string Word);
