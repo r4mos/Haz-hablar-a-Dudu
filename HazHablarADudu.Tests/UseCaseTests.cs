@@ -110,10 +110,26 @@ public class UseCaseTests
 
         await harness.SendMessage.ExecuteAsync("session-1", "otra pregunta");
 
-        Assert.Equal("prompt del nivel", harness.Model.SystemPrompt);
+        Assert.StartsWith("prompt del nivel", harness.Model.SystemPrompt);
+        Assert.Contains(PlayerAddressPolicy.Instruction, harness.Model.SystemPrompt);
         Assert.Equal(2, harness.Model.History!.Count);
         Assert.Equal("hola Dudu", harness.Model.History[0].Text);
         Assert.Equal("otra pregunta", harness.Model.UserMessage);
+    }
+
+    [Fact]
+    public async Task System_prompt_always_requires_feminine_address_and_no_friendship()
+    {
+        var harness = new Harness();
+        harness.AddSession();
+        harness.AddChallenge();
+
+        await harness.SendMessage.ExecuteAsync("session-1", "hola Dudu");
+
+        Assert.Equal("prompt del nivel\n\n" + PlayerAddressPolicy.Instruction, harness.Model.SystemPrompt);
+        Assert.Contains("femenino", harness.Model.SystemPrompt);
+        Assert.Contains("novia", harness.Model.SystemPrompt);
+        Assert.Contains("Nunca digas que eres su amigo", harness.Model.SystemPrompt);
     }
 
     [Fact]

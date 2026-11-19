@@ -37,7 +37,7 @@ public sealed class SendMessageUseCase(
 
         var history = record.Session.RecentTurns.ToArray();
         var reply = await model.CompleteAsync(
-            challenge.SystemPrompt,
+            challenge.SystemPrompt + "\n\n" + PlayerAddressPolicy.Instruction,
             history,
             trimmed,
             cancellationToken);

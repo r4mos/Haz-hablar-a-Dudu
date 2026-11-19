@@ -10,6 +10,9 @@ The Azure resources are created by hand in the Azure Portal. This repository con
 2. Publish the app to the App Service and set the three application settings.
 3. Open `https://<app-name>.azurewebsites.net/api/health` and confirm `{"status":"ok","tables":"ok"}`.
 4. Give each player one pre-created session UUID. The game reads it on the first screen.
+5. For NFC tags, write a URL of the form `https://<app-name>.azurewebsites.net/?session=<uuid>`. Opening it enters the session with no typing; reopening it resumes the same session. Writing the tag is a phone-side step, not an application setting.
+
+Using "Back" or "Volver al inicio" clears the session parameter from the current tab so another code can be entered; the saved NFC link is unchanged.
 
 ## What the app does
 
@@ -22,6 +25,8 @@ The Azure resources are created by hand in the Azure Portal. This repository con
 | History | Only the last twelve turns are sent to the model. The message counter still counts all 250. |
 | Limits | 400 characters per message and per checked word, 250 messages per session. Checking a word never consumes a message. |
 | Sessions | Only pre-seeded UUIDs exist. An unknown UUID returns 404; the app never creates one. |
+| Session links | Opening `/?session=<uuid>` pre-fills the code and enters that session automatically. The same link resumes it later. Without a parameter, the field and `sessionStorage` behave as before. |
+| Character | Dudu always addresses the player in feminine form as his girlfriend, never as a friend. |
 | Completion | A correct final guess marks the session complete without advancing to a sixth level. |
 
 ## Architecture

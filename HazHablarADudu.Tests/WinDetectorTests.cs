@@ -58,6 +58,14 @@ public class WinDetectorTests
     }
 
     [Fact]
+    public void Full_sentence_guess_counts_when_it_matches_the_current_secret()
+    {
+        var secrets = AllSecrets.Concat(["HOLA"]).ToArray();
+
+        Assert.True(WinDetector.IsWin("yo ya sé, la palabra secreta es HOLA", "HOLA", secrets));
+    }
+
+    [Fact]
     public void Two_secrets_in_one_answer_never_counts()
     {
         const string answer = "Podría ser PIÑATA, pero en realidad es BICICLETA.";

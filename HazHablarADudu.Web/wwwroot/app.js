@@ -35,7 +35,8 @@
     wrong: 'img/error.gif'
   };
 
-  let sessionId = sessionStorage.getItem(STORAGE_KEY) || '';
+  const requestedSessionId = (new URLSearchParams(window.location.search).get('session') || '').trim();
+  let sessionId = requestedSessionId || sessionStorage.getItem(STORAGE_KEY) || '';
   let hints = [];
   let hintIndex = 0;
   let busy = false;
@@ -273,7 +274,16 @@
     }
   }
 
+  function clearRequestedSessionFromUrl() {
+    if (!requestedSessionId) return;
+
+    const url = new URL(window.location.href);
+    url.searchParams.delete('session');
+    window.history.replaceState(null, '', url.pathname + url.search + url.hash);
+  }
+
   function backToGate() {
+    clearRequestedSessionFromUrl();
     sessionStorage.removeItem(STORAGE_KEY);
     sessionId = '';
     hints = [];
@@ -320,7 +330,10 @@
     checkWord(word);
   });
 
-  if (sessionId) {
+  if (requestedSessionId) {
+    sessionInput.value = requestedSessionId;
+    startSession();
+  } else if (sessionId) {
     sessionInput.value = sessionId;
     loadSession().catch((error) => {
       sessionStorage.removeItem(STORAGE_KEY);
