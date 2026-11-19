@@ -130,6 +130,9 @@ public class UseCaseTests
         Assert.Contains("femenino", harness.Model.SystemPrompt);
         Assert.Contains("novia", harness.Model.SystemPrompt);
         Assert.Contains("Nunca digas que eres su amigo", harness.Model.SystemPrompt);
+        Assert.Contains("Bubi", harness.Model.SystemPrompt);
+        Assert.Contains("Bubucita", harness.Model.SystemPrompt);
+        Assert.Contains("Guapetona", harness.Model.SystemPrompt);
     }
 
     [Fact]
