@@ -36,7 +36,7 @@
   };
 
   const requestedSessionId = (new URLSearchParams(window.location.search).get('session') || '').trim();
-  let sessionId = requestedSessionId || sessionStorage.getItem(STORAGE_KEY) || '';
+  let sessionId = sessionStorage.getItem(STORAGE_KEY) || '';
   let hints = [];
   let hintIndex = 0;
   let busy = false;
@@ -332,7 +332,9 @@
 
   if (requestedSessionId) {
     sessionInput.value = requestedSessionId;
-    startSession();
+    showScreen('gate');
+    sessionInput.focus();
+    sessionInput.select();
   } else if (sessionId) {
     sessionInput.value = sessionId;
     loadSession().catch((error) => {
