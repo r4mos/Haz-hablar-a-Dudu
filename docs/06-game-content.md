@@ -166,7 +166,34 @@ Responde en español, de forma natural y cercana, dirigiéndote a Bubu.
 
 ## Sessions
 
-Sixteen rows, `PartitionKey=session`. This is the live state at export time, not a clean seed: some rows are mid-game and one is complete. Decide whether to restore these states or reset every row to level 1 before handing out the codes.
+Sixteen rows, `PartitionKey=session`. The differing levels are intentional test fixtures, not leftover progress: the testing rows are staged at levels 1 to 5, `Testing end` is complete, and the production and demo rows start at level 1. Every row has `MessageCount=0` and `RecentTurns=[]`, so none is mid-conversation.
+
+Lamp links use this base URL with the row key as the query parameter:
+
+```text
+https://<app-name>.azurewebsites.net/?session=<uuid>
+```
+
+| Link | RowKey (UUID) | CurrentLevel | IsComplete |
+|------|---------------|--------------|------------|
+| Producción | `<uuid>` | 1 | false |
+| Testing all | `<uuid>` | 1 | false |
+| Testing level 1 | `<uuid>` | 1 | false |
+| Testing level 2 | `<uuid>` | 2 | false |
+| Testing level 3 | `<uuid>` | 3 | false |
+| Testing level 4 | `<uuid>` | 4 | false |
+| Testing level 5 | `<uuid>` | 5 | false |
+| Testing end | `<uuid>` | 5 | true |
+| Demo 1 | `<uuid>` | 1 | false |
+| Demo 2 | `<uuid>` | 1 | false |
+| Demo 3 | `<uuid>` | 1 | false |
+| Demo 4 | `<uuid>` | 1 | false |
+| Demo 5 | `<uuid>` | 1 | false |
+| Demo 6 | `<uuid>` | 1 | false |
+| Demo 7 | `<uuid>` | 1 | false |
+| Demo 8 | `<uuid>` | 1 | false |
+
+The exact exported state is below. Keep these levels when recreating the test environment.
 
 | RowKey (UUID) | CurrentLevel | IsComplete | MessageCount | RecentTurns |
 |---------------|--------------|------------|--------------|-------------|
@@ -192,8 +219,8 @@ A clean session row is `PartitionKey=session`, `RowKey=<uuid>`, `CurrentLevel=1`
 ## Restore procedure
 
 1. Create the `Challenges` table and add the five entities from this guide. Set `Title`, `Story`, `Secret`, `SystemPrompt` and `Hints` as strings; `Hints` keeps its JSON array text exactly as shown.
-2. Create the `Sessions` table and add the rows to hand out. Use the clean row shape unless you deliberately want to preserve the exported state.
+2. Create the `Sessions` table and add the sixteen rows with the levels shown above: the staged testing rows and the completed `Testing end` row are intentional fixtures. A fresh demo or production code uses the clean row shape.
 3. Configure `TABLES_ENDPOINT`, `AI_ENDPOINT` and `AI_DEPLOYMENT` in the App Service, and grant the managed identity both roles ([infrastructure](03-infrastructure.md)).
 4. Publish the web project and deploy the ZIP. Verify with `/api/health` and one session in the browser.
 
-The underlying Azure AI model is selected through the `AI_DEPLOYMENT` setting: there is no hardcoded model name in the source. Record the deployment name and model version in your own environment notes.
+The underlying Azure AI model is selected through the `AI_DEPLOYMENT` setting: there is no hardcoded model name in the source. The deployment currently in use is `grok-4-1-fast-non-reasoning`; recreate it in Foundry before restoring this content.

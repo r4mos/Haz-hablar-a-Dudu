@@ -30,7 +30,7 @@ Three settings are required. There are no keys or passwords.
 |---------|-------|
 | `TABLES_ENDPOINT` | `https://<account>.table.core.windows.net/` |
 | `AI_ENDPOINT` | Foundry endpoint including `/openai/v1/`. |
-| `AI_DEPLOYMENT` | Name of the deployed model. |
+| `AI_DEPLOYMENT` | `grok-4-1-fast-non-reasoning` (Foundry deployment name). |
 
 Authentication uses `DefaultAzureCredential` with the App Service managed identity.
 
