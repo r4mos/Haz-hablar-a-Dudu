@@ -188,7 +188,6 @@
     }
 
     showScreen('game');
-    messageInput.focus();
   }
 
   async function sendMessage(text) {
@@ -259,7 +258,6 @@
       messages.replaceChildren();
       renderSession(view);
       showScreen('game');
-      messageInput.focus();
     } catch (error) {
       hideOverlay();
       setError(gameError, describeError(error));
@@ -375,8 +373,6 @@
   if (requestedSessionId) {
     sessionInput.value = requestedSessionId;
     showScreen('gate');
-    sessionInput.focus();
-    sessionInput.select();
   } else if (sessionId) {
     sessionInput.value = sessionId;
     loadSession().catch((error) => {
