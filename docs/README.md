@@ -21,3 +21,4 @@ Using "Back" or "Volver al inicio" clears the session parameter from the current
 | [Data model](04-data-model.md) | Tables, properties, session lifecycle, API. |
 | [Game rules](05-game-rules.md) | Win detection, levels, hints, limits, character, ending. |
 | [Game content](06-game-content.md) | Exact `Challenges` content and how to export or restore it. |
+| [Design decisions](07-design-decisions.md) | Why the game, data model, architecture and repository are shaped this way. |

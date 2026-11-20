@@ -22,6 +22,6 @@ dotnet test HazHablarADudu.Tests/HazHablarADudu.Tests.csproj
 dotnet publish HazHablarADudu.Web/HazHablarADudu.Web.csproj -c Release -o HazHablarADudu.Web/bin/Release/net10.0/publish
 ```
 
-There is no local development setup. The app is verified only after deployment, through `/api/health` and the App Service Log stream.
+There is no local development setup and no CI pipeline. The app is verified only after deployment, through `/api/health` and the App Service Log stream; locally, run the tests and build.
 
 Next: [infrastructure](03-infrastructure.md).

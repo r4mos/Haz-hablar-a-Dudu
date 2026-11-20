@@ -166,60 +166,43 @@ Responde en español, de forma natural y cercana, dirigiéndote a Bubu.
 
 ## Sessions
 
-Sixteen rows, `PartitionKey=session`. The differing levels are intentional test fixtures, not leftover progress: the testing rows are staged at levels 1 to 5, `Testing end` is complete, and the production and demo rows start at level 1. Every row has `MessageCount=0` and `RecentTurns=[]`, so none is mid-conversation.
+Sixteen rows, `PartitionKey=session`. The differing levels are intentional test fixtures, not leftover progress: the testing rows are staged at levels 1 to 5, `Testing end` is complete, and the production and showcase rows start at level 1. Every row has `MessageCount=0` and `RecentTurns=[]`, so none is mid-conversation.
 
-Lamp links use this base URL with the row key as the query parameter:
+A session link, including the NFC labels, uses this base URL with the row key as the query parameter:
 
 ```text
 https://<app-name>.azurewebsites.net/?session=<uuid>
 ```
 
-| Link | RowKey (UUID) | CurrentLevel | IsComplete |
-|------|---------------|--------------|------------|
-| Producción | `<uuid>` | 1 | false |
-| Testing all | `<uuid>` | 1 | false |
-| Testing level 1 | `<uuid>` | 1 | false |
-| Testing level 2 | `<uuid>` | 2 | false |
-| Testing level 3 | `<uuid>` | 3 | false |
-| Testing level 4 | `<uuid>` | 4 | false |
-| Testing level 5 | `<uuid>` | 5 | false |
-| Testing end | `<uuid>` | 5 | true |
-| Demo 1 | `<uuid>` | 1 | false |
-| Demo 2 | `<uuid>` | 1 | false |
-| Demo 3 | `<uuid>` | 1 | false |
-| Demo 4 | `<uuid>` | 1 | false |
-| Demo 5 | `<uuid>` | 1 | false |
-| Demo 6 | `<uuid>` | 1 | false |
-| Demo 7 | `<uuid>` | 1 | false |
-| Demo 8 | `<uuid>` | 1 | false |
+The real UUIDs are deliberately kept out of this repository. Keep the UUID-to-role mapping in a private location and supply the `RowKey` when recreating a row. The role, level and state of each row are recorded here so the fixture layout can be restored.
 
-The exact exported state is below. Keep these levels when recreating the test environment.
+| Link | CurrentLevel | IsComplete | MessageCount | RecentTurns |
+|------|--------------|------------|--------------|-------------|
+| Producción | 1 | false | 0 | `[]` |
+| Testing all | 1 | false | 0 | `[]` |
+| Testing level 1 | 1 | false | 0 | `[]` |
+| Testing level 2 | 2 | false | 0 | `[]` |
+| Testing level 3 | 3 | false | 0 | `[]` |
+| Testing level 4 | 4 | false | 0 | `[]` |
+| Testing level 5 | 5 | false | 0 | `[]` |
+| Testing end | 5 | true | 0 | `[]` |
+| Showcase 1 | 1 | false | 0 | `[]` |
+| Showcase 2 | 1 | false | 0 | `[]` |
+| Showcase 3 | 1 | false | 0 | `[]` |
+| Showcase 4 | 1 | false | 0 | `[]` |
+| Showcase 5 | 1 | false | 0 | `[]` |
+| Showcase 6 | 1 | false | 0 | `[]` |
+| Showcase 7 | 1 | false | 0 | `[]` |
+| Showcase 8 | 1 | false | 0 | `[]` |
 
-| RowKey (UUID) | CurrentLevel | IsComplete | MessageCount | RecentTurns |
-|---------------|--------------|------------|--------------|-------------|
-| `<uuid>` | 1 | false | 0 | `[]` |
-| `<uuid>` | 5 | false | 0 | `[]` |
-| `<uuid>` | 5 | true | 0 | `[]` |
-| `<uuid>` | 1 | false | 0 | `[]` |
-| `<uuid>` | 1 | false | 0 | `[]` |
-| `<uuid>` | 1 | false | 0 | `[]` |
-| `<uuid>` | 1 | false | 0 | `[]` |
-| `<uuid>` | 1 | false | 0 | `[]` |
-| `<uuid>` | 1 | false | 0 | `[]` |
-| `<uuid>` | 4 | false | 0 | `[]` |
-| `<uuid>` | 3 | false | 0 | `[]` |
-| `<uuid>` | 1 | false | 0 | `[]` |
-| `<uuid>` | 1 | false | 0 | `[]` |
-| `<uuid>` | 1 | false | 0 | `[]` |
-| `<uuid>` | 2 | false | 0 | `[]` |
-| `<uuid>` | 1 | false | 0 | `[]` |
+`Producción` is the production code. `Testing all` runs the full game from the start, `Testing level N` starts at that level, and `Testing end` is the completed state. `Showcase 1` to `Showcase 8` are prepared demonstrations for another person. All links share a single App Service, so resources and settings are common to every role.
 
 A clean session row is `PartitionKey=session`, `RowKey=<uuid>`, `CurrentLevel=1`, `IsComplete=false`, `MessageCount=0`, `RecentTurns=[]`. Unknown UUIDs return `404`; there is no endpoint to create sessions.
 
 ## Restore procedure
 
 1. Create the `Challenges` table and add the five entities from this guide. Set `Title`, `Story`, `Secret`, `SystemPrompt` and `Hints` as strings; `Hints` keeps its JSON array text exactly as shown.
-2. Create the `Sessions` table and add the sixteen rows with the levels shown above: the staged testing rows and the completed `Testing end` row are intentional fixtures. A fresh demo or production code uses the clean row shape.
+2. Create the `Sessions` table and add the sixteen rows with the levels shown above: the staged testing rows and the completed `Testing end` row are intentional fixtures. Supply each real `RowKey` from your private mapping. A fresh showcase or production code uses the clean row shape.
 3. Configure `TABLES_ENDPOINT`, `AI_ENDPOINT` and `AI_DEPLOYMENT` in the App Service, and grant the managed identity both roles ([infrastructure](03-infrastructure.md)).
 4. Publish the web project and deploy the ZIP. Verify with `/api/health` and one session in the browser.
 

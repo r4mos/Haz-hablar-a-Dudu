@@ -5,12 +5,12 @@ Accept: application/json
 
 ###
 
-GET {{HazHablarADudu.Web_HostAddress}}/api/sessions/00000000-0000-0000-0000-000000000000
+GET {{HazHablarADudu.Web_HostAddress}}/api/sessions/{{sessionUuid}}
 Accept: application/json
 
 ###
 
-POST {{HazHablarADudu.Web_HostAddress}}/api/sessions/00000000-0000-0000-0000-000000000000/messages
+POST {{HazHablarADudu.Web_HostAddress}}/api/sessions/{{sessionUuid}}/messages
 Content-Type: application/json
 
 {
