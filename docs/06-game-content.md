@@ -2,8 +2,6 @@
 
 This guide holds the exact contents of both Azure Tables, exported on 2026-11-20. It is the recovery point for redeploying the game. The guide text is in English; the stored values are reproduced verbatim in Spanish because they are the source of truth in Azure.
 
-> Treat this file as sensitive. It contains the five secret words and the real session UUIDs. It is intended for a private repository only.
-
 ## Export format
 
 Both exports are semicolon-delimited CSV. The `<property>@type` columns are an Azure exporter artifact: row 1 of `Challenges` has `String` in those columns and the remaining rows leave them empty. When recreating entities in the Portal or Storage Explorer, set the property types directly; the `@type` columns are not entity properties.
