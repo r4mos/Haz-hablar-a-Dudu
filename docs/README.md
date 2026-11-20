@@ -1,12 +1,23 @@
-# Documentación
+# Documentation
 
-Guías en español para desarrollar, desplegar y entender *Haz hablar a Dudu*. El README de la raíz es el acceso rápido en inglés.
+Everything needed to build, deploy, understand and restore *Haz hablar a Dudu*. Start with the quick path.
 
-| Guía | Contenido |
-|------|-----------|
-| [01 — Docker Sandbox](01-docker-sandbox.md) | Entorno de desarrollo aislado: red, puertos, secretos y persistencia. |
-| [02 — Infraestructura](02-infraestructura.md) | Recursos de Azure, roles, configuración, publicación y verificación. |
-| [03 — Modelo de datos](03-modelo-de-datos.md) | Tablas, propiedades, ciclo de vida de la sesión y API. |
-| [04 — El juego](04-el-juego.md) | Reglas, niveles, comprobación, pistas, límite de mensajes y final. |
+## Quick path
 
-Los ejemplos usan marcadores `<...>`. No se incluyen palabras secretas ni UUIDs reales: esos valores viven solo en Azure y se comparten por separado.
+1. Create the Azure resources and seed the tables ([infrastructure](03-infrastructure.md)).
+2. Publish `HazHablarADudu.Web` and set the three application settings.
+3. Open `/api/health` and expect `{"status":"ok","tables":"ok"}`.
+4. Give each player one pre-created session UUID. For NFC, write `https://<app-name>.azurewebsites.net/?session=<uuid>`: the code is pre-filled and the game starts only when the player presses "Empezar". Reopening the link resumes the session.
+
+Using "Back" or "Volver al inicio" clears the session parameter from the current tab; the saved NFC link is unchanged.
+
+## Guides
+
+| Guide | Covers |
+|-------|--------|
+| [Development environment](01-development-environment.md) | Docker Sandbox: network, ports, credentials, persistence. |
+| [Architecture](02-architecture.md) | Projects, dependencies, build and test. |
+| [Infrastructure](03-infrastructure.md) | Azure Portal setup, roles, configuration, deployment, verification, cost. |
+| [Data model](04-data-model.md) | Tables, properties, session lifecycle, API. |
+| [Game rules](05-game-rules.md) | Win detection, levels, hints, limits, character, ending. |
+| [Game content](06-game-content.md) | Exact `Challenges` content and how to export or restore it. |

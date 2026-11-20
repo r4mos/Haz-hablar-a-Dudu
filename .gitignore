@@ -6,6 +6,17 @@
 .codegraph/
 # Local AI runtime state
 .atl/
+
+# Agent and editor tooling (not part of the application)
+.config/
+.opencode/
+.vscode/
+.gentle-ai-default-agent.json
+opencode.json
+
+# Internal ODD tracking (kept locally, not published)
+odd/
+
 # .NET build output
 [Bb]in/
 [Oo]bj/
