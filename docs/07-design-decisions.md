@@ -37,7 +37,7 @@ Why the project is shaped the way it is. This is a sanitized export of the local
 - **Five GIFs** mark the entry screen, a correct check, a failed check, the level transition and the final screen.
 - **Hints are revealed one at a time**, are visual only, and reset on level change.
 - **A `?session=` link pre-fills the code but does not start the game.** The player presses "Empezar". The same link resumes a session.
-- **No automatic focus or selection** on load or on level entry: on a phone the keyboard would cover the title and story. Focus is kept in forms the player just used.
+- **Focus is explicit, not automatic on level entry**: the player never arrives at a level with the keyboard up, so it cannot cover the title and story on a phone. Focus is placed only where the player just acted: the code field on a fresh start or after "Volver al inicio", and the check field (selected) after a wrong guess. A `?session=` link or a resumed session pre-fills the code without focusing it.
 - **The final screen** shows the five words only for a completed session and offers a restart with the same UUID. "Volver al inicio" clears the URL parameter so another code can be entered.
 
 ## Repository hygiene
