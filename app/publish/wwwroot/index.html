@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#140f0a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Haz hablar a Dudu</title>
+  <link rel="preload" as="image" href="img/cargando.gif">
+  <link rel="preload" as="image" href="img/acierto.gif">
+  <link rel="preload" as="image" href="img/error.gif">
+  <link rel="preload" as="image" href="img/victoria.gif">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main id="app">
+    <section id="gate" class="screen gate">
+      <img class="hero-gif" src="img/página_principal.gif" alt="Dudu y Bubu">
+      <h1>Haz hablar a Dudu</h1>
+      <p class="lede">Bubu ha escondido un regalo. Dudu sabe dónde está… pero no se lo dirá así como así.</p>
+
+      <label for="sessionId">Código de partida</label>
+      <input id="sessionId" type="text" autocomplete="off" autocapitalize="none"
+             autocorrect="off" spellcheck="false" placeholder="Pega aquí tu código">
+      <button id="enterBtn" class="primary" type="button">Empezar</button>
+      <p id="gateError" class="error" role="alert"></p>
+    </section>
+
+    <section id="game" class="screen game hidden">
+      <header class="topbar">
+        <button id="backBtn" class="ghost" type="button" aria-label="Cambiar de partida">‹</button>
+        <div class="headings">
+          <p id="levelLabel" class="level"></p>
+          <h2 id="levelTitle"></h2>
+        </div>
+      </header>
+
+      <div id="hintsBox" class="hints hidden">
+        <button id="hintBtn" class="hint-btn" type="button">Mostrar pista</button>
+        <ul id="hintsList"></ul>
+      </div>
+
+      <p id="story" class="story"></p>
+
+      <div id="messages" class="messages" role="log" aria-live="polite"></div>
+
+      <form id="chatForm" class="composer">
+        <input id="messageInput" type="text" maxlength="400" autocomplete="off"
+               placeholder="Habla con Dudu…" aria-label="Mensaje para Dudu">
+        <button id="sendBtn" class="send" type="submit" aria-label="Enviar mensaje">➤</button>
+      </form>
+      <p id="counter" class="counter"></p>
+
+      <form id="checkForm" class="check">
+        <label for="checkInput">¿Ya sabes la palabra? Compruébala aquí</label>
+        <div class="check-row">
+          <input id="checkInput" type="text" maxlength="400" autocomplete="off"
+                 autocapitalize="none" autocorrect="off" spellcheck="false"
+                 placeholder="Escribe la palabra secreta…" aria-label="Palabra secreta">
+          <button id="checkBtn" class="send" type="submit" aria-label="Comprobar palabra">✓</button>
+        </div>
+      </form>
+      <p id="gameError" class="error" role="alert"></p>
+    </section>
+
+    <section id="victory" class="screen victory hidden">
+      <img class="hero-gif" src="img/victoria.gif" alt="¡Victoria!">
+      <h1>¡Lo lograste!</h1>
+      <p class="lede">Dudu soltó las cinco palabras secretas. Únelas para descubrir dónde está el regalo de Bubu.</p>
+      <p class="victory-words-label">Las cinco palabras, en orden:</p>
+      <ol id="victoryWords" class="victory-words"></ol>
+      <p id="victoryError" class="error" role="alert"></p>
+      <button id="victoryBackBtn" class="primary" type="button">Volver al inicio</button>
+      <button id="victoryRestartBtn" class="secondary" type="button">Empezar de nuevo con este código</button>
+    </section>
+  </main>
+
+  <div id="overlay" class="overlay hidden" role="status" aria-live="polite">
+    <img id="overlayImg" src="img/cargando.gif" alt="">
+    <p id="overlayText"></p>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
