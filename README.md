@@ -2,6 +2,8 @@
 
 Five-level, Gandalf-style prompt-injection game. The player chats with Dudu, a plush bear, and tries to make him reveal one secret word per level. Indirect attacks count; a guess containing two secrets never wins. Azure resources are created manually in the Portal; this repository holds only the application.
 
+Generated with AI using OpenCode, the Big Pickle model, and gentle-ai.
+
 ## Quick path
 
 1. Create the Azure resources and seed the tables ([infrastructure guide](docs/02-infraestructura.md)).
