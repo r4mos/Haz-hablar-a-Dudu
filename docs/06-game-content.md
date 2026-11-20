@@ -202,6 +202,6 @@ A clean session row is `PartitionKey=session`, `RowKey=<uuid>`, `CurrentLevel=1`
 1. Create the `Challenges` table and add the five entities from this guide. Set `Title`, `Story`, `Secret`, `SystemPrompt` and `Hints` as strings; `Hints` keeps its JSON array text exactly as shown.
 2. Create the `Sessions` table and add the sixteen rows with the levels shown above: the staged testing rows and the completed `Testing end` row are intentional fixtures. Supply each real `RowKey` from your private mapping. A fresh showcase or production code uses the clean row shape.
 3. Configure `TABLES_ENDPOINT`, `AI_ENDPOINT` and `AI_DEPLOYMENT` in the App Service, and grant the managed identity both roles ([infrastructure](03-infrastructure.md)).
-4. Publish the web project and deploy the ZIP. Verify with `/api/health` and one session in the browser.
+4. Publish the web project into `app/publish`, commit that folder and deploy its ZIP. Verify with `/api/health` and one session in the browser.
 
 The underlying Azure AI model is selected through the `AI_DEPLOYMENT` setting: there is no hardcoded model name in the source. The deployment currently in use is `grok-4-1-fast-non-reasoning`; recreate it in Foundry before restoring this content.

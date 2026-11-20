@@ -36,8 +36,8 @@ Authentication uses `DefaultAzureCredential` with the App Service managed identi
 
 ## Deploy and verify
 
-1. Publish `HazHablarADudu.Web` in Release. The output goes to `HazHablarADudu.Web/bin/Release/net10.0/publish`, a folder ignored by Git.
-2. Upload that folder as a ZIP from VS Code with the Azure App Service extension. No build is needed in the Portal.
+1. Publish `app/src/HazHablarADudu.Web` in Release with `dotnet publish ... -o app/publish -p:DebugType=none -p:DebugSymbols=false`. The flags keep local build paths out of the committed binaries, which are recorded in `app/publish`.
+2. Upload `app/publish` as a ZIP from VS Code with the Azure App Service extension. No build is needed in the Portal.
 3. Open `/api/health`. `{"status":"ok","tables":"ok"}` confirms the table is reachable; a `503` points to the identity or its role assignment.
 4. Open the site, enter one pre-created UUID and send a message. The Portal Log stream shows token or permission errors on the first request.
 

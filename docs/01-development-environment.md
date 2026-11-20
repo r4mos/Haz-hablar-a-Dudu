@@ -26,8 +26,8 @@ The `sbx` version installed on the host is authoritative. If a flag differs, `sb
 ## Build and verify
 
 1. Identify the sandbox with the name returned by `sbx` or the `SANDBOX_NAME` variable from inside the container.
-2. Build and test with `dotnet build HazHablarADudu.slnx` and `dotnet test HazHablarADudu.Tests/HazHablarADudu.Tests.csproj`.
-3. Collect the ZIP from `HazHablarADudu.Web/bin/Release/net10.0/publish` for deployment.
+2. Build and test with `dotnet build app/src/HazHablarADudu.slnx` and `dotnet test app/src/HazHablarADudu.Tests/HazHablarADudu.Tests.csproj`.
+3. Publish with `dotnet publish app/src/HazHablarADudu.Web/HazHablarADudu.Web.csproj -c Release -o app/publish -p:DebugType=none -p:DebugSymbols=false`. The flags keep local build paths out of the binaries; the output is versioned in `app/publish`. Upload that folder as the deployment ZIP.
 
 ## Details
 
@@ -43,7 +43,7 @@ The `sbx` version installed on the host is authoritative. If a flag differs, `sb
 ## Checklist
 
 - [ ] `dotnet --version` responds inside the sandbox.
-- [ ] The `publish` folder contains `wwwroot` with the five GIF files.
+- [ ] `app/publish` contains `wwwroot` with the five GIF files.
 - [ ] No temporary directories or tool caches remain inside the repository.
 
 Next: [architecture](02-architecture.md).

@@ -16,10 +16,12 @@ Infrastructure packages: `Azure.Data.Tables` 12.13.0, `Azure.Identity` 1.21.0 an
 
 ## Build and test
 
+Source lives in `app/src`. The Release output is written to `app/publish` at the repository root and is committed, so the exact code that was deployed is recorded in Git.
+
 ```bash
-dotnet build HazHablarADudu.slnx
-dotnet test HazHablarADudu.Tests/HazHablarADudu.Tests.csproj
-dotnet publish HazHablarADudu.Web/HazHablarADudu.Web.csproj -c Release -o HazHablarADudu.Web/bin/Release/net10.0/publish
+dotnet build app/src/HazHablarADudu.slnx
+dotnet test app/src/HazHablarADudu.Tests/HazHablarADudu.Tests.csproj
+dotnet publish app/src/HazHablarADudu.Web/HazHablarADudu.Web.csproj -c Release -o app/publish -p:DebugType=none -p:DebugSymbols=false
 ```
 
 There is no local development setup and no CI pipeline. The app is verified only after deployment, through `/api/health` and the App Service Log stream; locally, run the tests and build.

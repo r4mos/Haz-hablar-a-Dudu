@@ -5,7 +5,7 @@ Everything needed to build, deploy, understand and restore *Haz hablar a Dudu*. 
 ## Quick path
 
 1. Create the Azure resources and seed the tables ([infrastructure](03-infrastructure.md)).
-2. Publish `HazHablarADudu.Web` and set the three application settings.
+2. Publish `app/src/HazHablarADudu.Web` into `app/publish` and set the three application settings.
 3. Open `/api/health` and expect `{"status":"ok","tables":"ok"}`.
 4. Give each player one pre-created session UUID. For NFC, write `https://<app-name>.azurewebsites.net/?session=<uuid>`: the code is pre-filled and the game starts only when the player presses "Empezar". Reopening the link resumes the session.
 

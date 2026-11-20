@@ -22,7 +22,7 @@ Why the project is shaped the way it is. This is a sanitized export of the local
 - **Hexagonal, five .NET 10 projects.** Dependencies point inward and the domain has no I/O. The SPA is plain HTML/CSS/JS with no framework.
 - **Keyless authentication.** `DefaultAzureCredential` plus managed identity; only three application settings exist. No keys or passwords are stored.
 - **No local development setup and no CI pipeline.** The app is verified after deployment via `/api/health` and the Log stream. Locally, the tests and build are the proof. This is deliberate for a small project.
-- **The publish folder is gitignored.** Deployment is a ZIP upload of the Release output; the Portal does not build the app.
+- **Source lives in `app/src` and the release output in `app/publish`.** The published folder is committed so the exact code that was deployed stays recorded in Git. Publishing uses `-p:DebugType=none -p:DebugSymbols=false` so local build paths are not embedded in the binaries. Deployment is a ZIP upload of that folder; the Portal does not build the app.
 - **One host for every role.** Production, testing and showcase links share a single App Service and single set of tables. Accepted because the game is small; any configuration change affects all roles at once.
 
 ## Content behaviour
