@@ -2,12 +2,32 @@
 
 An isolated Linux container is used to build and verify the project without installing the .NET SDK on the host. The workspace is mounted from the host; in direct mode file changes appear immediately.
 
-## Getting started
+## Quick start
 
-1. Create the sandbox from the host with the `sbx` CLI. The exact syntax depends on the installed version: `sbx --help` on the host shows it.
-2. Identify the sandbox with the name returned by `sbx` or the `SANDBOX_NAME` variable from inside the container.
-3. Build and test with `dotnet build HazHablarADudu.slnx` and `dotnet test HazHablarADudu.Tests/HazHablarADudu.Tests.csproj`.
-4. Collect the ZIP from `HazHablarADudu.Web/bin/Release/net10.0/publish` for deployment.
+Run these commands on the host. `sbx` is a host CLI and is not available inside the sandbox.
+
+```bash
+# Move to the project folder
+cd <project-folder>
+
+# Create the sandbox
+sbx create opencode . --name Haz-hablar-a-Dudu
+
+# Start the sandbox
+sbx run --name Haz-hablar-a-Dudu
+
+# Or open a shell in the running sandbox and start OpenCode manually
+sbx exec -it Haz-hablar-a-Dudu bash
+opencode
+```
+
+The `sbx` version installed on the host is authoritative. If a flag differs, `sbx --help` on the host shows the supported syntax.
+
+## Build and verify
+
+1. Identify the sandbox with the name returned by `sbx` or the `SANDBOX_NAME` variable from inside the container.
+2. Build and test with `dotnet build HazHablarADudu.slnx` and `dotnet test HazHablarADudu.Tests/HazHablarADudu.Tests.csproj`.
+3. Collect the ZIP from `HazHablarADudu.Web/bin/Release/net10.0/publish` for deployment.
 
 ## Details
 
