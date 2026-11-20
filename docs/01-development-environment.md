@@ -23,6 +23,36 @@ opencode
 
 The `sbx` version installed on the host is authoritative. If a flag differs, `sbx --help` on the host shows the supported syntax.
 
+### Tooling inside the sandbox
+
+Neither the .NET SDK nor gentle-ai is installed during Quick start. Both are already present in the `opencode` sandbox image and are available as soon as the container starts, so there is nothing to install on the host:
+
+| Tool | Location | Notes |
+|------|----------|-------|
+| .NET SDK 10.0 | `$HOME/.dotnet` | `DOTNET_ROOT` and `PATH` are set in `/etc/sandbox-persistent.sh`, which every shell sources. |
+| gentle-ai | `$HOME/.local/bin` | Already on `PATH`. |
+
+Confirm both inside the sandbox:
+
+```bash
+dotnet --version
+gentle-ai --version
+```
+
+If a custom image is missing them, install them **inside the sandbox** from the official sources:
+
+```bash
+# .NET SDK (https://learn.microsoft.com/dotnet/core/tools/dotnet-install-script)
+curl -L https://dot.net/v1/dotnet-install.sh -o dotnet-install.sh
+chmod +x dotnet-install.sh
+./dotnet-install.sh --channel 10.0 --install-dir "$HOME/.dotnet"
+export DOTNET_ROOT="$HOME/.dotnet"
+export PATH="$DOTNET_ROOT:$PATH"
+
+# gentle-ai (https://github.com/Gentleman-Programming/gentle-ai)
+curl -fsSL https://raw.githubusercontent.com/Gentleman-Programming/gentle-ai/main/scripts/install.sh | bash
+```
+
 ## Build and verify
 
 1. Identify the sandbox with the name returned by `sbx` or the `SANDBOX_NAME` variable from inside the container.
@@ -42,7 +72,7 @@ The `sbx` version installed on the host is authoritative. If a flag differs, `sb
 
 ## Checklist
 
-- [ ] `dotnet --version` responds inside the sandbox.
+- [ ] `dotnet --version` and `gentle-ai --version` respond inside the sandbox.
 - [ ] `app/publish` contains `wwwroot` with the five GIF files.
 - [ ] No temporary directories or tool caches remain inside the repository.
 
